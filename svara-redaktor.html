@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Svara-redaktor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf8f4; --panel:#ffffff; --ink:#1f1b16; --muted:#6b6258; --line:#e3ddd3;
+  --accent:#a3361f; --accent-soft:#f6e7e2; --btn:#f3efe8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a1816; --panel:#24211e; --ink:#eee8df; --muted:#a59c90; --line:#3a352f;
+    --accent:#e07a5f; --accent-soft:#3a2722; --btn:#2e2a26;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1a1816; --panel:#24211e; --ink:#eee8df; --muted:#a59c90; --line:#3a352f;
+  --accent:#e07a5f; --accent-soft:#3a2722; --btn:#2e2a26;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;font-size:15px;line-height:1.45}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .step{background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  background:var(--bg);color:var(--ink);font-family:"Noto Sans","Noto Sans Devanagari",sans-serif;font-size:var(--fs,22px);line-height:1.9}
+#editor{min-height:240px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--btn);color:var(--ink);
+  border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.svara{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.svara button{min-width:96px;padding:6px 10px;text-align:center;line-height:1.2}
+.svara button b{display:block;font-size:24px;font-weight:400;color:var(--accent)}
+.svara button small{color:var(--muted);font-size:11px}
+.letters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.letters button{min-width:34px;padding:4px 6px;font-size:18px}
+#deva{font-family:"Noto Sans Devanagari",sans-serif;font-size:calc(var(--fs,22px) + 4px);line-height:2.1;white-space:pre-wrap;
+  min-height:60px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+label{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.help{color:var(--muted);font-size:13px}
+.help code{background:var(--accent-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.spacer{flex:1}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:7px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+details summary{cursor:pointer;color:var(--accent)}
+.kbtabs{display:flex;gap:6px;margin:14px 0 4px}
+.kbtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.kbpane{display:none}.kbpane.on{display:block}
+.kb-title{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 5px}
+.kb-row{display:flex;flex-wrap:wrap;gap:5px}
+.kb-key{min-width:44px;padding:2px 4px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.kb-ch{font-family:"Siddhanta","Chandas","Noto Sans Devanagari",sans-serif;font-size:24px;line-height:1.5;color:var(--accent)}
+.kb-key small{font-size:10px;color:var(--muted);min-height:11px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Svara-redaktor</h1>
+  <p class="sub">Kleebi tekst Devanāgarī või ladina tähtedega → saad IAST-i → lisa svarad.</p>
+
+  <section>
+    <h2><span class="step">1</span> Sisend
+      <span class="spacer"></span>
+      <label>Kiri:
+        <select id="scheme">
+          <option value="auto">Automaatne</option>
+          <option value="deva">Devanāgarī</option>
+          <option value="iast">IAST</option>
+          <option value="hk">Harvard-Kyoto (A, I, z, S…)</option>
+        </select>
+      </label>
+    </h2>
+    <textarea id="input" placeholder="Kleebi siia, nt  ॐ स॒ह ना॑ववतु  või  om saha nāvavatu"></textarea>
+    <div class="row">
+      <button class="primary" id="convert">Teisenda IAST-iks ↓</button>
+      <button id="append">Lisa redaktori lõppu ↓</button>
+      <button id="loadFile">Ava fail…</button>
+      <input type="file" id="file" accept=".txt,.md,text/plain" hidden>
+      <span class="spacer"></span>
+      <button id="clearInput">Tühjenda</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">2</span> IAST ja svarad
+      <span class="spacer"></span>
+      <label>Suurus <input type="range" id="size" min="14" max="40" value="22"></label>
+    </h2>
+
+    <div class="svara" id="svaraBar">
+      <button data-mark="&#x0331;" title="Alt+1"><b>a&#x0331;</b><small>anudātta · Alt+1</small></button>
+      <button data-mark="&#x030D;" title="Alt+2"><b>a&#x030D;</b><small>svarita · Alt+2</small></button>
+      <button data-mark="&#x0301;" title="Alt+3"><b>a&#x0301;</b><small>udātta · Alt+3</small></button>
+      <button data-mark="&#x030E;" title="Alt+4"><b>a&#x030E;</b><small>dīrgha svarita · Alt+4</small></button>
+      <button data-mark="&#x0300;" title="Alt+5"><b>a&#x0300;</b><small>svarita (grave) · Alt+5</small></button>
+      <button data-mark="" title="Alt+0"><b>a</b><small>eemalda · Alt+0</small></button>
+    </div>
+
+    <div class="letters" id="letters"></div>
+
+    <textarea id="editor" spellcheck="false" placeholder="Siin saad IAST-teksti toimetada ja svarasid lisada."></textarea>
+
+    <div class="row">
+      <button id="copyIast" class="primary">Kopeeri IAST</button>
+      <button id="saveTxt">Salvesta .txt</button>
+      <label><input type="checkbox" id="eqMode" checked> „=“ lisab diakriitiku</label>
+      <span class="spacer"></span>
+      <button id="clearEditor">Tühjenda</button>
+    </div>
+
+    <div class="kbtabs" id="kbtabs">
+      <button data-kb="" class="on">Peida klaviatuur</button>
+      <button data-kb="kb-deva">Devanāgarī</button>
+      <button data-kb="kb-vedic">Vedic märgid</button>
+    </div>
+    <div class="kbpane" id="kb-deva"></div>
+    <div class="kbpane" id="kb-vedic"><p class="help">◌ näitab märki, mis kinnitub eelmise tähe külge. Hoia hiirt nupul, et näha märgi nime.</p></div>
+
+    <details style="margin-top:12px">
+      <summary>Kuidas kasutada</summary>
+      <div class="help">
+        <p><b>Svara lisamine:</b> pane kursor silbi taha (või vokaali järele) ja vajuta nuppu või <code>Alt+1</code>…<code>Alt+5</code>.
+        Märk läheb kursorist vasakule jäävale lähimale vokaalile. Kui kursor on sõna alguses, läheb märk järgmisele vokaalile.
+        Sama nupu uus vajutus eemaldab märgi, teine nupp vahetab selle.</p>
+        <p><b>Diakriitikud „=“ abil</b> (nagu Lexilogoses): <code>a=</code> ā, <code>i=</code> ī, <code>u=</code> ū,
+        <code>r=</code> ṛ, <code>r==</code> ṝ, <code>l=</code> ḷ, <code>n=</code> ṇ, <code>n==</code> ṅ, <code>n===</code> ñ,
+        <code>s=</code> ṣ, <code>s==</code> ś, <code>t=</code> ṭ, <code>d=</code> ḍ, <code>h=</code> ḥ, <code>m=</code> ṃ, <code>m==</code> ṁ.
+        Kui vajad päris „=“ märki, lülita linnuke välja.</p>
+        <p><b>Devanāgarī svarad:</b> ॒ (all) → a̱, ॑ (üleval) → a̍, ᳚ → a̎. Udātta (á) jääb Devanāgarīs märkimata, nagu Ṛgveda tavas.</p>
+        <p>Tekst salvestub automaatselt selles brauseris.</p>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2><span class="step">3</span> Devanāgarī eelvaade
+      <span class="spacer"></span>
+      <button id="copyDeva">Kopeeri Devanāgarī</button>
+    </h2>
+    <div id="deva"></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+// ---------- Andmed ----------
+const VIRAMA='्', NUKTA='़';
+const D_VOW={'अ':'a','आ':'ā','इ':'i','ई':'ī','उ':'u','ऊ':'ū','ऋ':'ṛ','ॠ':'ṝ','ऌ':'ḷ','ॡ':'ḹ','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऎ':'e','ऒ':'o','ऍ':'e','ऑ':'o'};
+const D_MATRA={'ा':'ā','ि':'i','ी':'ī','ु':'u','ू':'ū','ृ':'ṛ','ॄ':'ṝ','ॢ':'ḷ','ॣ':'ḹ','े':'e','ै':'ai','ो':'o','ौ':'au','ॆ':'e','ॊ':'o'};
+const D_CONS={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ṅ','च':'c','छ':'ch','ज':'j','झ':'jh','ञ':'ñ','ट':'ṭ','ठ':'ṭh','ड':'ḍ','ढ':'ḍh','ण':'ṇ',
+ 'त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','ळ':'ḷ','व':'v',
+ 'श':'ś','ष':'ṣ','स':'s','ह':'h',
+ ['क'+NUKTA]:'q',['ख'+NUKTA]:'ḳh',['ग'+NUKTA]:'ġ',['ज'+NUKTA]:'z',['ड'+NUKTA]:'ṛ',['ढ'+NUKTA]:'ṛh',['फ'+NUKTA]:'f',['य'+NUKTA]:'ẏ',['ळ'+NUKTA]:'ḻ',['न'+NUKTA]:'ṉ',['र'+NUKTA]:'ṟ'};
+const D_ACC={'॒':'̱','॑':'̍','᳚':'̎','᳛':'̎̎'};
+const D_OTHER={'ं':'ṃ','ः':'ḥ','ँ':'m̐','ऽ':"'",'ॐ':'oṃ','।':'|','॥':'||','ꣳ':'ṁ','ꣲ':'ṁ',
+ '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
+
+function devaToIast(text){
+  const s=text.normalize('NFD'); const out=[]; let lastV=-1, pendingA=-1;
+  for(let i=0;i<s.length;i++){
+    let c=s[i];
+    if(s[i+1]===NUKTA && D_CONS[c+NUKTA]!==undefined){c=c+NUKTA;i++;}
+    if(D_CONS[c]!==undefined){out.push(D_CONS[c]);out.push('a');pendingA=lastV=out.length-1;continue;}
+    if(D_MATRA[c]!==undefined){
+      if(pendingA>=0){out[pendingA]=D_MATRA[c];lastV=pendingA;pendingA=-1;}
+      else{out.push(D_MATRA[c]);lastV=out.length-1;}
+      continue;}
+    if(c===VIRAMA){if(pendingA>=0){out[pendingA]='';pendingA=-1;}continue;}
+    if(D_VOW[c]!==undefined){out.push(D_VOW[c]);lastV=out.length-1;pendingA=-1;continue;}
+    if(D_ACC[c]!==undefined){if(lastV>=0)out[lastV]+=D_ACC[c];continue;}
+    if(c==='ॐ'){out.push('o');lastV=out.length-1;out.push('ṃ');pendingA=-1;continue;}
+    pendingA=-1;
+    out.push(D_OTHER[c]!==undefined?D_OTHER[c]:c);
+  }
+  return out.join('').normalize('NFC');
+}
+
+// Harvard-Kyoto -> IAST
+const HK=[['lRR','ḹ'],['lR','ḷ'],['RR','ṝ'],['Th','ṭh'],['Dh','ḍh'],['A','ā'],['I','ī'],['U','ū'],['R','ṛ'],['M','ṃ'],['H','ḥ'],
+ ['G','ṅ'],['J','ñ'],['T','ṭ'],['D','ḍ'],['N','ṇ'],['L','ḷ'],['z','ś'],['S','ṣ']];
+function hkToIast(s){
+  let out='';
+  for(let i=0;i<s.length;){
+    let hit=false;
+    for(const [k,v] of HK){if(s.startsWith(k,i)){out+=v;i+=k.length;hit=true;break;}}
+    if(!hit){out+=s[i];i++;}
+  }
+  return out;
+}
+
+// ---------- IAST -> Devanāgarī ----------
+const ACC_MARKS='̱̍̎̀́'; // svara-märgid
+const I_VOW={'a':['अ',''],'ā':['आ','ा'],'i':['इ','ि'],'ī':['ई','ी'],'u':['उ','ु'],'ū':['ऊ','ू'],'ṛ':['ऋ','ृ'],'ṝ':['ॠ','ॄ'],
+ 'ḷ':['ऌ','ॢ'],'ḹ':['ॡ','ॣ'],'e':['ए','े'],'ai':['ऐ','ै'],'o':['ओ','ो'],'au':['औ','ौ'],'ï':['इ','ि'],'ü':['उ','ु']};
+const I_CONS={'k':'क','kh':'ख','g':'ग','gh':'घ','ṅ':'ङ','c':'च','ch':'छ','j':'ज','jh':'झ','ñ':'ञ','ṭ':'ट','ṭh':'ठ','ḍ':'ड','ḍh':'ढ','ṇ':'ण',
+ 't':'त','th':'थ','d':'द','dh':'ध','n':'न','p':'प','ph':'फ','b':'ब','bh':'भ','m':'म','y':'य','r':'र','l':'ल','v':'व','w':'व',
+ 'ś':'श','ṣ':'ष','s':'स','h':'ह','ḻ':'ळ','ḷh':'ळ्ह','f':'फ़','z':'ज़','q':'क़'};
+const I_OTHER={'ṃ':'ं','ṁ':'ं','m̐':'ँ','ḥ':'ः',"'":'ऽ','’':'ऽ','|':'।','||':'॥','/':'।','//':'॥',
+ '0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९'};
+const TWO=new Set(['kh','gh','ch','jh','ṭh','ḍh','th','dh','ph','bh','ai','au','ḷh','||','//']);
+function accToDeva(acc){
+  let r='';
+  for(const m of acc){
+    if(m==='̱')r+='॒';
+    else if(m==='̍'||m==='̀')r+='॑';
+    else if(m==='̎')r+='᳚';
+    // ́ (udātta) jääb märkimata
+  }
+  return r;
+}
+function iastToDeva(text){
+  const s=text.normalize('NFD'); const units=[];
+  for(let i=0;i<s.length;i++){
+    const base=s[i]; let marks='',acc='';
+    while(i+1<s.length && /\p{M}/u.test(s[i+1])){
+      const m=s[++i];
+      if(ACC_MARKS.includes(m) && !(m==='́' && /[sS]/.test(base))) acc+=m; else marks+=m;
+    }
+    units.push({ch:(base+marks).normalize('NFC').toLowerCase(),acc});
+  }
+  const toks=[];
+  for(let i=0;i<units.length;){
+    const two=units[i].ch+(units[i+1]?units[i+1].ch:'');
+    if(units[i+1] && TWO.has(two)){toks.push({t:two,acc:units[i].acc+units[i+1].acc});i+=2;}
+    else{toks.push({t:units[i].ch,acc:units[i].acc});i++;}
+  }
+  let out='', prevCons=false;
+  for(let i=0;i<toks.length;i++){
+    let {t,acc}=toks[i]; const next=toks[i+1];
+    const nextIsVowel=next && I_VOW[next.t]!==undefined;
+    if(t==='ḷ' && nextIsVowel) t='ḻ';         // agnimīḷe -> ळ
+    if(I_CONS[t]!==undefined){ if(prevCons) out+=VIRAMA; out+=I_CONS[t]; prevCons=true; continue; }
+    if(I_VOW[t]!==undefined){ out+=(prevCons?I_VOW[t][1]:I_VOW[t][0])+accToDeva(acc); prevCons=false; continue; }
+    if(prevCons){ out+=VIRAMA; prevCons=false; }
+    out+=(I_OTHER[t]!==undefined?I_OTHER[t]:t)+accToDeva(acc);
+  }
+  if(prevCons) out+=VIRAMA;
+  return out;
+}
+
+// ---------- Svara lisamine Devanāgarī tekstile ----------
+// IAST-märk -> Devanāgarī märk. null = Devanāgarīs ei märgita (udātta).
+const MARK_TO_DEVA={'̱':'॒','̍':'॑','̀':'॑','̎':'᳚','́':null,'':''};
+const DEVA_ACC='॒॑᳚᳛';
+const hasDeva=s=>/[ऀ-ॿ꣠-ꣿ᳐-᳿]/.test(s);
+function isDevaCons(c){return D_CONS[c]!==undefined || (c>='क़' && c<='य़') || c==='ऩ' || c==='ऱ' || c==='ऴ';}
+// Lisab/vahetab/eemaldab svara viimasel silbil. Tagastab {text} või {error}.
+function devaAccentLast(t,mark){
+  const dm=MARK_TO_DEVA[mark];
+  if(dm===null) return {error:'Udāttat Devanāgarīs ei märgita (Ṛgveda tava).'};
+  if(dm===undefined) return {error:'Tundmatu märk.'};
+  for(let k=t.length-1;k>=0;k--){
+    const c=t[k]; let pos=-1;
+    if(D_MATRA[c]!==undefined || D_VOW[c]!==undefined || c==='ॐ') pos=k+1;
+    else if(isDevaCons(c)){
+      let j=k+1; if(t[j]===NUKTA) j++;
+      if(t[j]===VIRAMA || D_MATRA[t[j]]!==undefined) continue;
+      pos=j;
+    }
+    if(pos<0) continue;
+    // olemasolevad svarad selle silbi lõpus (ka pärast anusvārat/candrabindut)
+    let e=pos, found='', rest='';
+    while(e<t.length && (DEVA_ACC.includes(t[e]) || t[e]==='ं' || t[e]==='ँ')){
+      if(DEVA_ACC.includes(t[e])) found+=t[e]; else rest+=t[e];
+      e++;
+    }
+    const nm=(dm && found!==dm)?dm:'';
+    return {text:t.slice(0,pos)+nm+rest+t.slice(e)};
+  }
+  return {error:'Silpi ei leitud.'};
+}
+
+// ---------- Devanāgarī ja Vedic klaviatuur ----------
+// [märk, nupu tekst, silt, Unicode nimi]
+const KEYBOARD={"deva": [{"title": "Kaashäälikud", "keys": [["क", "क", "ka", "Devanagari Letter Ka"], ["ख", "ख", "kha", "Devanagari Letter Kha"], ["ग", "ग", "ga", "Devanagari Letter Ga"], ["घ", "घ", "gha", "Devanagari Letter Gha"], ["ङ", "ङ", "ṅa", "Devanagari Letter Nga"], ["च", "च", "ca", "Devanagari Letter Ca"], ["छ", "छ", "cha", "Devanagari Letter Cha"], ["ज", "ज", "ja", "Devanagari Letter Ja"], ["झ", "झ", "jha", "Devanagari Letter Jha"], ["ञ", "ञ", "ña", "Devanagari Letter Nya"], ["ट", "ट", "ṭa", "Devanagari Letter Tta"], ["ठ", "ठ", "ṭha", "Devanagari Letter Ttha"], ["ड", "ड", "ḍa", "Devanagari Letter Dda"], ["ढ", "ढ", "ḍha", "Devanagari Letter Ddha"], ["ण", "ण", "ṇa", "Devanagari Letter Nna"], ["त", "त", "ta", "Devanagari Letter Ta"], ["थ", "थ", "tha", "Devanagari Letter Tha"], ["द", "द", "da", "Devanagari Letter Da"], ["ध", "ध", "dha", "Devanagari Letter Dha"], ["न", "न", "na", "Devanagari Letter Na"], ["प", "प", "pa", "Devanagari Letter Pa"], ["फ", "फ", "pha", "Devanagari Letter Pha"], ["ब", "ब", "ba", "Devanagari Letter Ba"], ["भ", "भ", "bha", "Devanagari Letter Bha"], ["म", "म", "ma", "Devanagari Letter Ma"], ["य", "य", "ya", "Devanagari Letter Ya"], ["र", "र", "ra", "Devanagari Letter Ra"], ["ल", "ल", "la", "Devanagari Letter La"], ["ळ", "ळ", "ḷa", "Devanagari Letter Lla"], ["व", "व", "va", "Devanagari Letter Va"], ["श", "श", "śa", "Devanagari Letter Sha"], ["ष", "ष", "ṣa", "Devanagari Letter Ssa"], ["स", "स", "sa", "Devanagari Letter Sa"], ["ह", "ह", "ha", "Devanagari Letter Ha"]]}, {"title": "Täishäälikud", "keys": [["अ", "अ", "a", "Devanagari Letter A"], ["आ", "आ", "ā", "Devanagari Letter Aa"], ["इ", "इ", "i", "Devanagari Letter I"], ["ई", "ई", "ī", "Devanagari Letter Ii"], ["उ", "उ", "u", "Devanagari Letter U"], ["ऊ", "ऊ", "ū", "Devanagari Letter Uu"], ["ऋ", "ऋ", "ṛ", "Devanagari Letter Vocalic R"], ["ॠ", "ॠ", "ṝ", "Devanagari Letter Vocalic Rr"], ["ऌ", "ऌ", "ḷ", "Devanagari Letter Vocalic L"], ["ॡ", "ॡ", "ḹ", "Devanagari Letter Vocalic Ll"], ["ए", "ए", "e", "Devanagari Letter E"], ["ऐ", "ऐ", "ai", "Devanagari Letter Ai"], ["ओ", "ओ", "o", "Devanagari Letter O"], ["औ", "औ", "au", "Devanagari Letter Au"]]}, {"title": "Täishäälikumärgid (mātrā)", "keys": [["ा", "◌ा", "ā", "Devanagari Vowel Sign Aa"], ["ि", "◌ि", "i", "Devanagari Vowel Sign I"], ["ी", "◌ी", "ī", "Devanagari Vowel Sign Ii"], ["ु", "◌ु", "u", "Devanagari Vowel Sign U"], ["ू", "◌ू", "ū", "Devanagari Vowel Sign Uu"], ["ृ", "◌ृ", "ṛ", "Devanagari Vowel Sign Vocalic R"], ["ॄ", "◌ॄ", "ṝ", "Devanagari Vowel Sign Vocalic Rr"], ["ॢ", "◌ॢ", "ḷ", "Devanagari Vowel Sign Vocalic L"], ["ॣ", "◌ॣ", "ḹ", "Devanagari Vowel Sign Vocalic Ll"], ["े", "◌े", "e", "Devanagari Vowel Sign E"], ["ै", "◌ै", "ai", "Devanagari Vowel Sign Ai"], ["ो", "◌ो", "o", "Devanagari Vowel Sign O"], ["ौ", "◌ौ", "au", "Devanagari Vowel Sign Au"]]}, {"title": "Märgid", "keys": [["्", "◌्", "virāma", "Devanagari Sign Virama"], ["॑", "◌॑", "svarita", "Devanagari Stress Sign Udatta"], ["॒", "◌॒", "anudātta", "Devanagari Stress Sign Anudatta"], ["᳚", "◌᳚", "dīrgha svarita", "Vedic Tone Double Svarita"], ["ँ", "◌ँ", "m̐", "Devanagari Sign Candrabindu"], ["ं", "◌ं", "ṃ", "Devanagari Sign Anusvara"], ["ः", "◌ः", "ḥ", "Devanagari Sign Visarga"], ["।", "।", "|", "Devanagari Danda"], ["॥", "॥", "||", "Devanagari Double Danda"], ["ऽ", "ऽ", "'", "Devanagari Sign Avagraha"], ["॰", "॰", "", "Devanagari Abbreviation Sign"], ["ॐ", "ॐ", "oṃ", "Devanagari Om"]]}, {"title": "Numbrid", "keys": [["०", "०", "0", "Devanagari Digit Zero"], ["१", "१", "1", "Devanagari Digit One"], ["२", "२", "2", "Devanagari Digit Two"], ["३", "३", "3", "Devanagari Digit Three"], ["४", "४", "4", "Devanagari Digit Four"], ["५", "५", "5", "Devanagari Digit Five"], ["६", "६", "6", "Devanagari Digit Six"], ["७", "७", "7", "Devanagari Digit Seven"], ["८", "८", "8", "Devanagari Digit Eight"], ["९", "९", "9", "Devanagari Digit Nine"]]}], "vedic": [{"title": "Svarad ja toonimärgid", "keys": [["॓", "◌॓", "", "Devanagari Grave Accent"], ["॔", "◌॔", "", "Devanagari Acute Accent"], ["᳐", "◌᳐", "", "Vedic Tone Karshana"], ["᳑", "◌᳑", "", "Vedic Tone Shara"], ["᳒", "◌᳒", "", "Vedic Tone Prenkha"], ["᳓", "᳓", "", "Vedic Sign Nihshvasa"], ["᳔", "◌᳔", "", "Vedic Sign Yajurvedic Midline Svarita"], ["᳕", "◌᳕", "", "Vedic Tone Yajurvedic Aggravated Independent Svarita"], ["᳖", "◌᳖", "", "Vedic Tone Yajurvedic Independent Svarita"], ["᳗", "◌᳗", "", "Vedic Tone Yajurvedic Kathaka Independent Svarita"], ["᳘", "◌᳘", "", "Vedic Tone Candra Below"], ["᳙", "◌᳙", "", "Vedic Tone Yajurvedic Kathaka Independent Svarita Schroeder"], ["᳚", "◌᳚", "", "Vedic Tone Double Svarita"], ["᳛", "◌᳛", "", "Vedic Tone Triple Svarita"], ["᳜", "◌᳜", "", "Vedic Tone Kathaka Anudatta"], ["᳝", "◌᳝", "", "Vedic Tone Dot Below"], ["᳞", "◌᳞", "", "Vedic Tone Two Dots Below"], ["᳟", "◌᳟", "", "Vedic Tone Three Dots Below"], ["᳠", "◌᳠", "", "Vedic Tone Rigvedic Kashmiri Independent Svarita"], ["᳡", "◌᳡", "", "Vedic Tone Atharvavedic Independent Svarita"], ["᳢", "◌᳢", "", "Vedic Sign Visarga Svarita"], ["᳣", "◌᳣", "", "Vedic Sign Visarga Udatta"], ["᳤", "◌᳤", "", "Vedic Sign Reversed Visarga Udatta"], ["᳥", "◌᳥", "", "Vedic Sign Visarga Anudatta"], ["᳦", "◌᳦", "", "Vedic Sign Reversed Visarga Anudatta"], ["᳧", "◌᳧", "", "Vedic Sign Visarga Udatta With Tail"], ["᳨", "◌᳨", "", "Vedic Sign Visarga Anudatta With Tail"], ["᳭", "◌᳭", "", "Vedic Sign Tiryak"], ["᳴", "◌᳴", "", "Vedic Tone Candra Above"], ["᳷", "◌᳷", "", "Vedic Sign Atikrama"], ["᳸", "◌᳸", "", "Vedic Tone Ring Above"], ["᳹", "◌᳹", "", "Vedic Tone Double Ring Above"]]}, {"title": "Anusvāra, visarga ja candrabindu vormid", "keys": [["ᳩ", "ᳩ", "", "Vedic Sign Anusvara Antargomukha"], ["ᳪ", "ᳪ", "", "Vedic Sign Anusvara Bahirgomukha"], ["ᳫ", "ᳫ", "", "Vedic Sign Anusvara Vamagomukha"], ["ᳬ", "ᳬ", "", "Vedic Sign Anusvara Vamagomukha With Tail"], ["ᳮ", "ᳮ", "", "Vedic Sign Hexiform Long Anusvara"], ["ᳯ", "ᳯ", "", "Vedic Sign Long Anusvara"], ["ᳰ", "ᳰ", "", "Vedic Sign Rthang Long Anusvara"], ["ᳱ", "ᳱ", "", "Vedic Sign Anusvara Ubhayato Mukha"], ["ᳲ", "ᳲ", "", "Vedic Sign Ardhavisarga"], ["ᳳ", "ᳳ", "", "Vedic Sign Rotated Ardhavisarga"], ["ᳵ", "ᳵ", "", "Vedic Sign Jihvamuliya"], ["ᳶ", "ᳶ", "", "Vedic Sign Upadhmaniya"], ["ᳺ", "ᳺ", "", "Vedic Sign Double Anusvara Antargomukha"], ["ꣲ", "ꣲ", "", "Devanagari Sign Spacing Candrabindu"], ["ꣳ", "ꣳ", "", "Devanagari Sign Candrabindu Virama"], ["ꣴ", "ꣴ", "", "Devanagari Sign Double Candrabindu Virama"], ["ꣵ", "ꣵ", "", "Devanagari Sign Candrabindu Two"], ["ꣶ", "ꣶ", "", "Devanagari Sign Candrabindu Three"], ["ꣷ", "ꣷ", "", "Devanagari Sign Candrabindu Avagraha"]]}, {"title": "Sāmaveda märgid", "keys": [["꣠", "◌꣠", "0", "Combining Devanagari Digit Zero"], ["꣡", "◌꣡", "1", "Combining Devanagari Digit One"], ["꣢", "◌꣢", "2", "Combining Devanagari Digit Two"], ["꣣", "◌꣣", "3", "Combining Devanagari Digit Three"], ["꣤", "◌꣤", "4", "Combining Devanagari Digit Four"], ["꣥", "◌꣥", "5", "Combining Devanagari Digit Five"], ["꣦", "◌꣦", "6", "Combining Devanagari Digit Six"], ["꣧", "◌꣧", "7", "Combining Devanagari Digit Seven"], ["꣨", "◌꣨", "8", "Combining Devanagari Digit Eight"], ["꣩", "◌꣩", "9", "Combining Devanagari Digit Nine"], ["꣪", "◌꣪", "a", "Combining Devanagari Letter A"], ["꣫", "◌꣫", "u", "Combining Devanagari Letter U"], ["꣬", "◌꣬", "ka", "Combining Devanagari Letter Ka"], ["꣭", "◌꣭", "na", "Combining Devanagari Letter Na"], ["꣮", "◌꣮", "pa", "Combining Devanagari Letter Pa"], ["꣯", "◌꣯", "ra", "Combining Devanagari Letter Ra"], ["꣰", "◌꣰", "vi", "Combining Devanagari Letter Vi"], ["꣱", "◌꣱", "'", "Combining Devanagari Sign Avagraha"]]}]};
+function buildKeyboard(el,which,onInsert){
+  for(const g of KEYBOARD[which]){
+    const h=document.createElement('div'); h.className='kb-title'; h.textContent=g.title; el.appendChild(h);
+    const row=document.createElement('div'); row.className='kb-row';
+    for(const [ch,disp,label,name] of g.keys){
+      const b=document.createElement('button'); b.type='button'; b.className='kb-key';
+      b.title=(label?label+' · ':'')+name;
+      const s=document.createElement('span'); s.className='kb-ch'; s.textContent=disp; b.appendChild(s);
+      if(label){const l=document.createElement('small'); l.textContent=label; b.appendChild(l);}
+      b.addEventListener('mousedown',e=>e.preventDefault());
+      b.addEventListener('click',()=>onInsert(ch));
+      row.appendChild(b);
+    }
+    el.appendChild(row);
+  }
+}
+
+// ---------- Redaktor ----------
+const $=id=>document.getElementById(id);
+const input=$('input'), editor=$('editor'), deva=$('deva');
+const isMark=c=>/\p{M}/u.test(c);
+function isVowelCluster(cl){
+  const d=cl.normalize('NFD'); const b=d[0].toLowerCase();
+  return 'aeiou'.includes(b) || (/[rl]/.test(b) && d.includes('̣'));
+}
+function clusterAt(v,k){ let e=k+1; while(e<v.length && isMark(v[e])) e++; return e; }
+function findVowel(v,pos){
+  // tagasi kuni tühikuni
+  for(let k=pos-1;k>=0;k--){
+    const c=v[k];
+    if(isMark(c)) continue;
+    if(/[\s|।॥,.;:!?()\[\]"]/.test(c)) break;
+    const e=clusterAt(v,k);
+    if(isVowelCluster(v.slice(k,e))) return [k,e];
+  }
+  // edasi
+  for(let k=pos;k<v.length;k++){
+    const c=v[k];
+    if(isMark(c)) continue;
+    if(/[\s|।॥]/.test(c) && k>pos) break;
+    const e=clusterAt(v,k);
+    if(isVowelCluster(v.slice(k,e))) return [k,e];
+  }
+  return null;
+}
+function stripAcc(cl){
+  const d=cl.normalize('NFD'); let base='',found='';
+  for(const ch of d){ if(ACC_MARKS.includes(ch)) found+=ch; else base+=ch; }
+  return {base:base.normalize('NFC'),found};
+}
+function replaceRange(a,b,str){
+  editor.focus(); editor.setSelectionRange(a,b);
+  if(!document.execCommand('insertText',false,str)) editor.setRangeText(str,a,b,'end');
+}
+function applyAccent(mark){
+  const v=editor.value, pos=editor.selectionStart;
+  // Devanāgarī: sõna algusest kursorini
+  let w=pos; while(w>0 && !/[\s|।॥,.;:!?()"]/.test(v[w-1])) w--;
+  const tail=v.slice(w,pos);
+  if(hasDeva(tail)){
+    const d=devaAccentLast(tail,mark);
+    if(d.error){toast(d.error);return;}
+    replaceRange(w,pos,d.text);
+    const np=w+d.text.length; editor.setSelectionRange(np,np); update(); return;
+  }
+  const r=findVowel(v,pos);
+  if(!r){toast('Vokaali ei leitud');return;}
+  const [k,e]=r; const cl=v.slice(k,e);
+  const {base,found}=stripAcc(cl);
+  const nc= (mark && found!==mark) ? base+mark : base;
+  replaceRange(k,e,nc);
+  const np = pos>=e ? pos+(nc.length-cl.length) : pos;
+  editor.setSelectionRange(np,np);
+  update();
+}
+// "=" tsüklid
+const CYCLES=[['a','ā'],['i','ī'],['u','ū'],['r','ṛ','ṝ'],['l','ḷ','ḹ'],['n','ṇ','ṅ','ñ'],['s','ṣ','ś'],['t','ṭ'],['d','ḍ'],['h','ḥ'],['m','ṃ','ṁ']];
+const NEXT={};
+for(const cyc of CYCLES){
+  for(const up of [false,true]){
+    const c=cyc.map(x=>up?x.toUpperCase():x);
+    c.forEach((x,i)=>NEXT[x]=c[(i+1)%c.length]);
+  }
+}
+function eqCycle(){
+  const v=editor.value, pos=editor.selectionStart;
+  if(editor.selectionEnd!==pos) return false;
+  let k=pos-1; while(k>=0 && isMark(v[k])) k--;
+  if(k<0) return false;
+  const cl=v.slice(k,pos); const {base,found}=stripAcc(cl);
+  if(NEXT[base]===undefined) return false;
+  const nc=NEXT[base]+found;
+  replaceRange(k,pos,nc);
+  update(); return true;
+}
+editor.addEventListener('keydown',ev=>{
+  if(ev.key==='=' && $('eqMode').checked && !ev.altKey && !ev.ctrlKey && !ev.metaKey){
+    if(eqCycle()) ev.preventDefault();
+    return;
+  }
+  if(ev.altKey && /^Digit[0-5]$/.test(ev.code)){
+    ev.preventDefault();
+    const n=+ev.code.slice(5);
+    const marks=['','̱','̍','́','̎','̀'];
+    applyAccent(marks[n]);
+  }
+});
+
+// tähenupud
+const LETTERS=['ā','ī','ū','ṛ','ṝ','ḷ','ḹ','ṅ','ñ','ṭ','ḍ','ṇ','ś','ṣ','ṃ','ṁ','ḥ','m̐',"'",'|','||'];
+const lw=$('letters');
+LETTERS.forEach(l=>{const b=document.createElement('button');b.textContent=l;b.dataset.ins=l;lw.appendChild(b);});
+lw.addEventListener('mousedown',ev=>ev.preventDefault());
+lw.addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  const a=editor.selectionStart,e=editor.selectionEnd; replaceRange(a,e,b.dataset.ins); update();
+});
+const sb=$('svaraBar');
+sb.addEventListener('mousedown',ev=>ev.preventDefault());
+sb.addEventListener('click',ev=>{const b=ev.target.closest('button'); if(b) applyAccent(b.dataset.mark);});
+
+// teisendus
+function detect(s){
+  const mode=$('scheme').value; if(mode!=='auto') return mode;
+  if(/[ऀ-ॿ꣠-ꣿ᳐-᳿]/.test(s)) return 'deva';
+  if(/[āīūṛṝḷḹṅñṭḍṇśṣṃḥ]/i.test(s)) return 'iast';
+  if(/[AIURMHGJTDNzS]/.test(s.replace(/(^|[\s|.])[A-Z]/g,'$1'))) return 'hk';
+  return 'iast';
+}
+function convertInput(){
+  const s=input.value; const m=detect(s);
+  let r=s;
+  if(m==='deva') r=devaToIast(s);
+  else if(m==='hk') r=hkToIast(s);
+  return {r,m};
+}
+const NAMES={deva:'Devanāgarī',iast:'IAST',hk:'Harvard-Kyoto'};
+$('convert').onclick=()=>{
+  if(!input.value.trim()){toast('Sisend on tühi');return;}
+  if(editor.value.trim() && !confirm('Asendan redaktori sisu? (Vali „Lisa redaktori lõppu“, kui tahad alles hoida.)')) return;
+  const {r,m}=convertInput(); editor.value=r; update(); toast('Teisendatud: '+NAMES[m]+' → IAST');
+};
+$('append').onclick=()=>{
+  if(!input.value.trim()){toast('Sisend on tühi');return;}
+  const {r,m}=convertInput(); editor.value=(editor.value.trim()?editor.value.replace(/\s*$/,'')+'\n\n':'')+r; update(); toast('Lisatud: '+NAMES[m]+' → IAST');
+};
+$('loadFile').onclick=()=>$('file').click();
+$('file').onchange=async ev=>{const f=ev.target.files[0]; if(f){input.value=await f.text(); save();} ev.target.value='';};
+$('clearInput').onclick=()=>{if(confirm('Tühjendan sisendi?')){input.value='';save();}};
+$('clearEditor').onclick=()=>{if(confirm('Tühjendan redaktori?')){editor.value='';update();}};
+
+function copyFallback(t){
+  const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy');}catch(e){} ta.remove(); return ok;
+}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);toast('Kopeeritud');}
+  catch(e){toast(copyFallback(t)?'Kopeeritud':'Kopeerimine ei õnnestunud');}
+}
+$('copyIast').onclick=()=>copy(editor.value);
+$('copyDeva').onclick=()=>copy(deva.textContent);
+let downloadsApi=null;
+if(window.claude && typeof window.claude.use==='function'){
+  window.claude.use('downloads').then(d=>{downloadsApi=d;}).catch(()=>{});
+}
+$('saveTxt').onclick=async()=>{
+  const text=editor.value+'\n\n'+deva.textContent+'\n';
+  const filename='sanskrit-'+new Date().toISOString().slice(0,10)+'.txt';
+  if(downloadsApi){
+    try{await downloadsApi.save({filename,data:text});toast('Salvestatud');}
+    catch(e){ if(e && e.code!=='declined') toast('Salvestamine ei õnnestunud'); }
+    return;
+  }
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('size').oninput=ev=>{document.documentElement.style.setProperty('--fs',ev.target.value+'px');save();};
+
+function update(){ deva.textContent=iastToDeva(editor.value); save(); }
+editor.addEventListener('input',update);
+input.addEventListener('input',save);
+let tmr; function save(){clearTimeout(tmr);tmr=setTimeout(()=>{try{
+  localStorage.setItem('svara.editor',editor.value);localStorage.setItem('svara.input',input.value);localStorage.setItem('svara.size',$('size').value);
+}catch(e){}},300);}
+try{
+  editor.value=localStorage.getItem('svara.editor')||''; input.value=localStorage.getItem('svara.input')||'';
+  const sz=localStorage.getItem('svara.size'); if(sz){$('size').value=sz;document.documentElement.style.setProperty('--fs',sz+'px');}
+}catch(e){}
+deva.textContent=iastToDeva(editor.value);
+
+// Devanāgarī ja Vedic klaviatuur
+function kbInsert(ch){const a=editor.selectionStart,e=editor.selectionEnd; replaceRange(a,e,ch); update();}
+buildKeyboard($('kb-deva'),'deva',kbInsert);
+buildKeyboard($('kb-vedic'),'vedic',kbInsert);
+$('kbtabs').addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#kbtabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.kbpane').forEach(x=>x.classList.toggle('on',x.id===b.dataset.kb));
+});
+
+let tt; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600);}
+</script>
+</body>
+</html>
