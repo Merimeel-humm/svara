@@ -10,23 +10,25 @@
 @media (prefers-color-scheme: dark){:root{--bg:#1f1d1b;--ink:#eee8df;--muted:#a59c90;--line:#3a352f;--accent:#e07a5f;--btn:#2a2724}}
 *{box-sizing:border-box}
 body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Sans",system-ui,sans-serif;font-size:13px}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 0 6px}
-h2:first-child{margin-top:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 0 6px}
+.tab>h2:first-child{margin-top:4px}
 button{font:inherit;border:1px solid var(--line);background:var(--btn);color:var(--ink);border-radius:6px;padding:6px 8px;cursor:pointer}
 button:hover{border-color:var(--accent)}
 .full{width:100%;margin-bottom:6px;text-align:left}
 .full.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.grid button{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid button{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:6px 2px}
 .grid b{font-size:22px;font-weight:400;color:var(--accent);font-family:"Noto Sans","Segoe UI",sans-serif}
-.grid small{font-size:10px;color:var(--muted)}
+.grid small{font-size:10px;color:var(--muted);text-align:center}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.row3 button{padding:6px 4px;font-size:12px}
 .letters{display:flex;flex-wrap:wrap;gap:4px}
 .letters button{min-width:30px;padding:3px 5px;font-size:16px}
 p.help{color:var(--muted);font-size:12px;line-height:1.45;margin:6px 0}
-#msg{min-height:18px;margin-top:10px;font-size:12px;color:var(--accent)}
+#msg{min-height:18px;margin-top:4px;font-size:12px;color:var(--accent);position:sticky;top:38px;z-index:1;background:var(--bg)}
 select{font:inherit;width:100%;padding:4px;margin-bottom:6px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--ink)}
 .tabs{display:flex;gap:4px;position:sticky;top:0;background:var(--bg);padding:0 0 8px;z-index:2}
-.tabs button{flex:1;padding:6px 4px;font-size:12px}
+.tabs button{flex:1;padding:7px 4px;font-size:12px}
 .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tab{display:none}.tab.on{display:block}
 .kb-title{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 5px}
@@ -34,23 +36,51 @@ select{font:inherit;width:100%;padding:4px;margin-bottom:6px;border:1px solid va
 .kb-key{min-width:38px;padding:2px 3px 3px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .kb-ch{font-family:"Siddhanta","Chandas","Noto Sans Devanagari","Kohinoor Devanagari",sans-serif;font-size:21px;line-height:1.5;color:var(--accent)}
 .kb-key small{font-size:9.5px;color:var(--muted);min-height:11px}
-#msg{position:sticky;top:38px;z-index:1}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .crow{display:flex;align-items:center;gap:4px;margin-bottom:5px}
 .crow .cl{flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crow .cl b{font-weight:400;font-size:16px;margin-right:4px;font-family:"Noto Sans","Segoe UI",sans-serif}
 .sw{width:18px;height:18px;padding:0;border-radius:50%;border:1px solid var(--line);flex:none}
 .sw.on{outline:2px solid var(--accent);outline-offset:1px}
 .crow input[type=color]{width:22px;height:20px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;flex:none;cursor:pointer}
+.opt{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.opt>span{flex:1;font-size:12px}
+.seg{display:flex}
+.seg button{border-radius:0;padding:4px 8px;font-size:12px;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent);position:relative}
+.bx{display:inline-block;padding:0 3px;border:1px solid #538135}
+.bx.thick{border-width:2px;background:#eef5ea}
+.sub{font-style:italic;color:#1f4e79}
+.ltrIn{width:44px;font:inherit;font-size:15px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="tabs" id="tabs">
-  <button data-tab="t-main" class="on">Svarad · IAST</button>
-  <button data-tab="t-deva">Devanāgarī</button>
-  <button data-tab="t-vedic">Vedic</button>
+  <button data-tab="t-marks" class="on">Märgid</button>
+  <button data-tab="t-fmt">Vorming ja värvid</button>
 </div>
 <div id="msg"></div>
-<div class="tab on" id="t-main">
+
+<!-- ============ 1. leht: märgid ============ -->
+<div class="tab on" id="t-marks">
+<h2>Svarad · IAST ja Devanāgarī</h2>
+<div class="grid" id="svara">
+  <button data-mark="&#x0331;"><b>a&#x0331;</b><small>anudātta</small></button>
+  <button data-mark="&#x030D;"><b>a&#x030D;</b><small>svarita</small></button>
+  <button data-mark="&#x030E;"><b>a&#x030E;</b><small>dīrgha svarita</small></button>
+  <button data-mark=""><b>a</b><small>eemalda</small></button>
+</div>
+<p class="help">Pane kursor silbi taha ja vajuta nuppu. Märk läheb lähimale vokaalile kursorist vasakul. Uus vajutus samale nupule eemaldab märgi. Devanāgarī tekstis tulevad märgid ॒ ॑ ᳚.</p>
+
+<h2>Tähed · IAST</h2>
+<div class="letters" id="letters"></div>
+
+<div id="kb-devamarks"></div>
+<div id="kb-vedic"></div>
+
 <h2>Teisenda valitud tekst</h2>
 <select id="scheme">
   <option value="auto">Sisend: automaatne</option>
@@ -61,30 +91,55 @@ select{font:inherit;width:100%;padding:4px;margin-bottom:6px;border:1px solid va
 <button class="full" id="toDeva">Valitud IAST → Devanāgarī</button>
 <button class="full" id="addDeva">Lisa Devanāgarī uue lõiguna alla</button>
 
-<h2>Svarad</h2>
-<div class="grid" id="svara">
-  <button data-mark="&#x0331;"><b>a&#x0331;</b><small>anudātta</small></button>
-  <button data-mark="&#x030D;"><b>a&#x030D;</b><small>svarita</small></button>
-  <button data-mark="&#x0301;"><b>a&#x0301;</b><small>udātta</small></button>
-  <button data-mark="&#x030E;"><b>a&#x030E;</b><small>dīrgha svarita</small></button>
-  <button data-mark="&#x0300;"><b>a&#x0300;</b><small>svarita (grave)</small></button>
-  <button data-mark=""><b>a</b><small>eemalda</small></button>
+<details><summary>Devanāgarī tähestik</summary><p class="help">Kaashääliku ja järgmise kaashääliku vahele pane virāma ्.</p><div id="kb-devaletters"></div></details>
 </div>
-<p class="help">Töötab nii IAST- kui Devanāgarī tekstis (॒ ॑ ᳚). Pane kursor silbi taha ja vajuta nuppu. Märk läheb kursorist vasakule jäävale lähimale vokaalile samas sõnas. Kui oled teksti valinud, läheb märk valiku viimasele vokaalile. Uus vajutus samale nupule eemaldab märgi.</p>
 
-<h2>Svarade värvid · IAST · selles dokumendis</h2>
+<!-- ============ 2. leht: vorming ============ -->
+<div class="tab" id="t-fmt">
+<h2>Svarade välimus · IAST</h2>
+<div class="opt"><span>Märgi suurus</span><div class="seg" data-opt="size"><button data-v="0">tavaline</button><button data-v="2">+2 pt</button><button data-v="4">+4 pt</button></div></div>
+<div class="opt"><span>Üles / alla nihe</span><div class="seg" data-opt="shift"><button data-v="0">ei</button><button data-v="1">1 pt</button><button data-v="2">2 pt</button></div></div>
+<div class="opt"><span>Paks märk</span><div class="seg" data-opt="bold"><button data-v="1">jah</button><button data-v="0">ei</button></div></div>
+<p class="help">Nii on märgid väljaprindil selgelt näha: svarita ja dīrgha svarita tõusevad tähest kõrgemale, anudātta läheb madalamale. Märk saab fondi Cambria. Seaded kehtivad selles dokumendis.</p>
+
+<h2>Svarade värvid · IAST</h2>
 <div id="colors"></div>
-<button class="full" id="recolor">Värvi olemasolevad svarad uuesti</button>
-<p class="help">Ainult IAST-tekstis. Vaikimisi on märgid musta värvi. Värviline märk saab teise fondi (Arial või Times New Roman), sest muidu Word värvi ei näita. Värv salvestub koos dokumendiga. „Värvi uuesti“ värvib juba olemas olevad märgid: valitud tekstis või kogu dokumendis. Devanāgarī märke värvida ei saa.</p>
+<button class="full" id="restyle">Uuenda olemasolevad svarad</button>
+<p class="help">Uued märgid tulevad kohe uue välimusega. Vanade märkide muutmiseks vajuta „Uuenda“: see muudab valitud teksti või kogu dokumendi. Wordis Macil on uus välimus näha pärast seda, kui dokumendi salvestad, sulged ja uuesti avad. Devanāgarī märke muuta ei saa.</p>
 
-<h2>Tähed</h2>
-<div class="letters" id="letters"></div>
+<h2>Rõhumärgid · kastid</h2>
+<div class="row3">
+  <button id="boxThin"><span class="bx">t</span> õhuke</button>
+  <button id="boxThick"><span class="bx thick">t</span> paks</button>
+  <button id="boxOff">eemalda</button>
 </div>
-<div class="tab" id="t-deva"><p class="help">Klõps lisab märgi kursori kohale. Kaashääliku ja järgmise kaashääliku vahele pane virāma ्.</p><div id="kb-deva"></div></div>
-<div class="tab" id="t-vedic"><p class="help">◌ näitab märki, mis kinnitub eelmise tähe külge. Pane kursor tähe taha ja klõpsa. Hoia hiirt nupul, et näha märgi nime.</p><div id="kb-vedic"></div></div>
+<div id="boxColor"></div>
+<p class="help">Vali Wordis täht või tähed ja vajuta nuppu.</p>
 
-<p class="help" style="margin-top:14px;opacity:.7">Versioon 9 · Devanāgarī fondiks sobib Siddhanta või Chandas</p>
-<script src="svara-core.js?v=9"></script>
+<h2>Asendused</h2>
+<div class="row3">
+  <button id="subOn"><span class="sub">ṁ</span> asendus</button>
+  <button id="supOn"><span class="sub">ṁ<sup>i</sup></span> väike kõrge</button>
+  <button id="subOff">eemalda</button>
+</div>
+<div class="kb-title">Automaatselt reeglite järgi</div>
+<div class="row3" style="grid-template-columns:2fr 1fr">
+  <button id="autoOn"><span class="sub">ṁ<sup>ṅ</sup> ḥ<sup>f</sup></span> lisa asendused</button>
+  <button id="autoOff">eemalda</button>
+</div>
+<label class="help" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kyv"> Kṛṣṇa Yajurveda: ṁ enne ś ṣ s h → <span class="sub"><sup>g</sup>ṁ</span></label>
+<div class="kb-title">Asendatav täht</div><div class="letters" id="subs"></div>
+<div class="kb-title">Väike kõrge täht</div><div class="letters" id="sups"></div>
+<div id="subColor"></div>
+<p class="help"><b>Lisa asendused</b> vaatab valitud ridu (ilma valikuta kogu dokumenti). Iga ṁ ja ḥ järel vaatab ta järgmist tähte ja lisab väikese kõrge asendustähe:<br>
+ṁ + k kh g gh → ṁ<sup>ṅ</sup> · c ch j jh → ṁ<sup>ñ</sup> · ṭ ṭh ḍ ḍh → ṁ<sup>ṇ</sup> · t th d dh → ṁ<sup>n</sup> · p ph b bh → ṁ<sup>m</sup> · y l v → ṁ<sup>y</sup> ṁ<sup>l</sup> ṁ<sup>v</sup> · lause lõpus → ṁ<sup>m</sup> · r ees mitte midagi.<br>
+ḥ + ś ṣ s → ḥ<sup>ś</sup> ḥ<sup>ṣ</sup> ḥ<sup>s</sup> · p ph → ḥ<sup>f</sup> · k kh → ḥ<sup>h</sup> · lause lõpus → kaja: aḥ<sup>a</sup> iḥ<sup>i</sup> uḥ<sup>u</sup>.<br>
+Lause lõpp on |, ।, ॥, punkt või rea lõpp. Juba lisatud asendusi teist korda ei lisata. „Eemalda“ võtab need väikesed tähed ära.</p>
+<p class="help"><b>Käsitsi:</b> pane kursor ṁ või ḥ taha ja klõpsa väikesel kõrgel tähel. Täht tuleb kursori kohale ja ṁ/ḥ muutub siniseks. „Asendatav täht“ lisab sinise ṁ või ḥ. „Asendus“, „väike kõrge“ ja „eemalda“ ülal muudavad valitud teksti vormingut.<br>Oma tähe lisamiseks kirjuta see lahtrisse „+“ ja vajuta Enter. Nupp jääb meelde. Oma nupu eemaldamiseks hoia all Option-klahvi ja klõpsa nupul.</p>
+</div>
+
+<p class="help" style="margin-top:14px;opacity:.7">Versioon 10 · Devanāgarī fondiks sobib Siddhanta või Chandas</p>
+<script src="svara-core.js?v=10"></script>
 <script>
 // ---------- abifunktsioonid ----------
 const isMark=c=>/\p{M}/u.test(c);
@@ -106,14 +161,12 @@ function stripAcc(cl){
   for(const ch of d){ if(ACC_MARKS.includes(ch)) found+=ch; else base+=ch; }
   return {base:base.normalize('NFC'),found};
 }
-// Lisab/vahetab/eemaldab märgi teksti viimasel vokaalil. Tagastab uue teksti või null.
 function accentLast(t,mark){
   const r=lastVowel(t); if(!r) return null;
   const [k,e]=r; const {base,found}=stripAcc(t.slice(k,e));
   const nc=(mark && found!==mark)?base+mark:base;
   return t.slice(0,k)+nc+t.slice(e);
 }
-// Valib skripti järgi: Devanāgarī või IAST. Tagastab {text} või {error}.
 function accentAny(t,mark){
   if(hasDeva(t)) return devaAccentLast(t,mark);
   const nt=accentLast(t,mark);
@@ -127,114 +180,175 @@ function detect(s){
   return 'iast';
 }
 function toIast(s){const m=detect(s); return m==='deva'?devaToIast(s):m==='hk'?hkToIast(s):s;}
-function msg(t){const el=document.getElementById('msg'); el.textContent=t; clearTimeout(msg.t); msg.t=setTimeout(()=>el.textContent='',3000);}
+function msg(t){const el=document.getElementById('msg'); el.textContent=t; clearTimeout(msg.t); msg.t=setTimeout(()=>el.textContent='',4000);}
 function fail(e){console.error(e); msg('Viga: '+(e && e.message ? e.message : e));}
+function escSearch(s){return s.replace(/\^/g,'^^');}
 
-// ---------- värvid ----------
-const TYPES=[['anudatta','anudātta','a\u0331'],['svarita','svarita','a\u030D'],['udatta','udātta','a\u0301'],['dirgha','dīrgha svarita','a\u030E'],['grave','svarita (grave)','a\u0300']];
-const MARK_TYPE={'\u0331':'anudatta','\u030D':'svarita','\u0301':'udatta','\u030E':'dirgha','\u0300':'grave'};
-const BTN_TYPE={'\u0331':'anudatta','\u030D':'svarita','\u0301':'udatta','\u030E':'dirgha','\u0300':'grave'};
-const PALETTE=[['','must'],['#c00000','punane'],['#0a58ca','sinine'],['#1e7d32','roheline'],['#d9730d','oranž'],['#7b2d9e','lilla']];
-let colors={};
+// ---------- dokumendi seaded ----------
+const MARK_TYPE={'̱':'anudatta','̍':'svarita','́':'udatta','̎':'dirgha','̀':'grave'};
+const TYPES=[['anudatta','anudātta','a̱'],['svarita','svarita','a̍'],['dirgha','dīrgha svarita','a̎']];
+const DEF_STYLE={size:2,shift:1,bold:1};
+const DEF_FMT={box:'#538135',subst:'#1f4e79'};
+let colors={}, style={...DEF_STYLE}, fmt={...DEF_FMT};
 const settings=()=>(window.Office && Office.context && Office.context.document && Office.context.document.settings)||null;
-function loadColors(){const s=settings(); colors=(s && s.get('svaraColors'))||{};}
-function saveColors(){const s=settings(); if(!s) return; s.set('svaraColors',colors); s.saveAsync(()=>{});}
+function sget(k){const s=settings(); return s?s.get(k):null;}
+function sset(k,v){const s=settings(); if(!s) return; s.set(k,v); s.saveAsync(()=>{});}
+function loadAll(){ colors=sget('svaraColors')||{}; style={...DEF_STYLE,...(sget('svaraStyle')||{})}; fmt={...DEF_FMT,...(sget('fmtColors')||{})}; }
 const typeColor=t=>colors[t]||'';
-const markColor=ch=>MARK_TYPE[ch]?typeColor(MARK_TYPE[ch]):'';
-const anyColor=()=>TYPES.some(([t])=>colors[t]);
-const isSvaraColor=c=>!!c && TYPES.some(([t])=>colors[t] && colors[t].toLowerCase()===c.toLowerCase());
-function renderColors(){
-  const box=document.getElementById('colors'); box.innerHTML='';
-  for(const [t,name,sample] of TYPES){
-    const row=document.createElement('div'); row.className='crow';
-    const lab=document.createElement('span'); lab.className='cl';
-    const b=document.createElement('b'); b.textContent=sample; b.style.color=typeColor(t)||'inherit';
-    lab.append(b,name); row.appendChild(lab);
-    for(const [c,cn] of PALETTE){
-      const s=document.createElement('button'); s.className='sw'+(typeColor(t)===c?' on':''); s.title=cn;
-      s.style.background=c||'#000'; s.onclick=()=>setColor(t,c); row.appendChild(s);
+const styleOn=()=>!!(style.size||style.shift||style.bold||TYPES.some(([t])=>colors[t]));
+
+// ---------- OOXML ----------
+const WNS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const PKG='http://schemas.microsoft.com/office/2006/xmlPackage';
+const XMLNS='http://www.w3.org/XML/1998/namespace';
+const RPR_ORDER=['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike','outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color','spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath'];
+const DEVA_RE=/[ऀ-ॿ꣠-ꣿ᳐-᳿]/;
+const kids=(el,name)=>[...el.childNodes].filter(n=>n.nodeType===1 && n.namespaceURI===WNS && (!name || n.localName===name));
+const child=(el,name)=>el?kids(el,name)[0]||null:null;
+const wattr=(el,name)=>el?el.getAttributeNS(WNS,name):null;
+function wel(doc,name,attrs){const e=doc.createElementNS(WNS,'w:'+name); for(const k in attrs||{}) e.setAttributeNS(WNS,'w:'+k,attrs[k]); return e;}
+function rPrOf(r,create){
+  let p=child(r,'rPr');
+  if(!p && create){ p=wel(r.ownerDocument,'rPr'); r.insertBefore(p,r.firstChild); }
+  return p;
+}
+function setProp(p,name,attrs){
+  kids(p,name).forEach(n=>p.removeChild(n));
+  if(attrs===null) return;
+  const idx=RPR_ORDER.indexOf(name);
+  const e=wel(p.ownerDocument,name,attrs);
+  const after=[...p.childNodes].find(n=>n.nodeType===1 && (n.namespaceURI!==WNS || RPR_ORDER.indexOf(n.localName)<0 || RPR_ORDER.indexOf(n.localName)>idx));
+  p.insertBefore(e,after||null);
+}
+function parseX(s){return new DOMParser().parseFromString(s,'application/xml');}
+function bodyOf(doc){
+  const part=[...doc.getElementsByTagNameNS(PKG,'part')].find(p=>p.getAttributeNS(PKG,'name')==='/word/document.xml');
+  return part?part.getElementsByTagNameNS(WNS,'body')[0]:doc.getElementsByTagNameNS(WNS,'body')[0];
+}
+// Hoia üks lõik, ilma lõigu- ja jaotiseseadeteta, et sisestus jääks olemasolevasse lõiku.
+function cleanBody(body){
+  kids(body,'sectPr').forEach(n=>body.removeChild(n));
+  const ps=kids(body,'p'); if(!ps.length) return;
+  const first=ps[0];
+  for(const p of ps.slice(1)){ for(const n of [...p.childNodes]) if(!(n.nodeType===1 && n.localName==='pPr')) first.appendChild(n); body.removeChild(p); }
+  kids(first,'pPr').forEach(n=>first.removeChild(n));
+}
+function textRuns(body){return [...body.getElementsByTagNameNS(WNS,'r')].filter(r=>kids(r,'t').length);}
+const hexVal=c=>(c||'').replace('#','').toUpperCase();
+// Svara-märgi vorming: teine font (muidu Word värvi ega suurust ei näita), suurem, paks, nihutatud.
+function markRPr(doc,base,type,b){
+  const col=typeColor(type);
+  if(!(col||style.size||style.shift||style.bold)) return base?base.cloneNode(true):null;
+  const p=base?base.cloneNode(true):wel(doc,'rPr');
+  const bf=wattr(child(p,'rFonts'),'ascii')||b.f||'';
+  const mf=/^cambria/i.test(bf)?'Calibri':'Cambria';
+  setProp(p,'rFonts',{ascii:mf,hAnsi:mf,cs:mf});
+  if(style.bold){ setProp(p,'b',{}); setProp(p,'bCs',{}); }
+  if(col) setProp(p,'color',{val:hexVal(col)});
+  if(style.shift) setProp(p,'position',{val:String((type==='anudatta'?-1:1)*style.shift*2)});
+  if(style.size){
+    const bsz=parseInt(wattr(child(p,'sz'),'val'),10)||Math.round((b.s||12)*2);
+    setProp(p,'sz',{val:String(bsz+style.size*2)}); setProp(p,'szCs',{val:String(bsz+style.size*2)});
+  }
+  return p;
+}
+function stripMarkProps(p){
+  if(!p) return null; const c=p.cloneNode(true);
+  ['rFonts','b','bCs','color','position','sz','szCs'].forEach(n=>setProp(c,n,null)); return c;
+}
+// Jagab IAST-svarad eraldi jupikesteks ja vormindab need. Tühjad jupid kaovad.
+function styleMarks(body,b){
+  const doc=body.ownerDocument; let lastBase=null, lastCh='';
+  for(const r of [...body.getElementsByTagNameNS(WNS,'r')]){
+    const content=kids(r).filter(n=>n.localName!=='rPr');
+    if(!content.length || content.some(n=>n.localName!=='t')){ lastCh=' '; continue; }
+    const text=content.map(n=>n.textContent).join('');
+    if(!text){ r.parentNode.removeChild(r); continue; }
+    const own=rPrOf(r);
+    const allMarks=[...text].every(ch=>MARK_TYPE[ch]);
+    const base=allMarks?(lastBase?lastBase.cloneNode(true):stripMarkProps(own)):(own?own.cloneNode(true):null);
+    if(!allMarks) lastBase=base;
+    const segs=[];
+    for(const ch of text){
+      const m=(MARK_TYPE[ch] && lastCh && !/\s/.test(lastCh) && !DEVA_RE.test(lastCh))?MARK_TYPE[ch]:null;
+      if(!isMark(ch)) lastCh=ch;
+      const l=segs[segs.length-1];
+      if(l && l.m===m) l.t+=ch; else segs.push({t:ch,m});
     }
-    const inp=document.createElement('input'); inp.type='color'; inp.title='muu värv'; inp.value=typeColor(t)||'#000000';
-    inp.onchange=()=>setColor(t,inp.value.toLowerCase()==='#000000'?'':inp.value); row.appendChild(inp);
-    box.appendChild(row);
-  }
-  document.querySelectorAll('#svara button').forEach(btn=>{
-    const t=BTN_TYPE[btn.dataset.mark]; btn.querySelector('b').style.color=(t&&typeColor(t))||'';
-  });
-}
-function setColor(t,c){ if(c) colors[t]=c; else delete colors[t]; saveColors(); renderColors();
-  msg('Uued märgid tulevad selle värviga. Vanade jaoks vajuta „Värvi uuesti“.'); }
-const okHex=c=>!!c && /^#[0-9a-f]{6}$/i.test(c) && !isSvaraColor(c);
-const markFont=f=>/^arial$/i.test(f||'')?'Times New Roman':'Arial';
-// Teksti põhivärv ja põhifont (svara-märkide väliselt).
-async function baseOf(ctx,range,text){
-  range.load('font/color,font/name'); await ctx.sync();
-  let c=range.font.color, f=range.font.name;
-  if(!okHex(c) || !f){
-    const first=[...text].find(x=>!isMark(x) && x.trim());
-    if(first){
-      const res=range.search(escSearch(first),{matchCase:true}); res.load('items/font/color,items/font/name'); await ctx.sync();
-      if(res.items.length){ if(!okHex(c)) c=res.items[0].font.color; if(!f) f=res.items[0].font.name; }
+    if(segs.length===1 && !segs[0].m && !allMarks) continue;
+    for(const s of segs){
+      const nr=wel(doc,'r'); const rp=s.m?markRPr(doc,base,s.m,b):(base?base.cloneNode(true):null);
+      if(rp) nr.appendChild(rp);
+      const t=wel(doc,'t'); t.setAttributeNS(XMLNS,'xml:space','preserve'); t.textContent=s.t; nr.appendChild(t);
+      r.parentNode.insertBefore(nr,r);
     }
+    r.parentNode.removeChild(r);
   }
-  return {c:okHex(c)?c:'#000000', f:f||'Times New Roman'};
 }
-function segsOf(text,base){
-  const segs=[]; const mf=markFont(base.f);
-  for(const ch of text){
-    const mc=markColor(ch); const c=mc||base.c, f=mc?mf:base.f;
-    const l=segs[segs.length-1];
-    if(l && l.c===c && l.f===f) l.t+=ch; else segs.push({t:ch,c,f});
+// Muudab teksti jooksude sees: alles jääb kogu muu vorming (kastid, asendused).
+function editText(body,oldT,newT){
+  const ts=[...body.getElementsByTagNameNS(WNS,'t')];
+  if(ts.map(t=>t.textContent).join('')!==oldT) return false;
+  let a=0; while(a<oldT.length && a<newT.length && oldT[a]===newT[a]) a++;
+  let z=0; while(z<oldT.length-a && z<newT.length-a && oldT[oldT.length-1-z]===newT[newT.length-1-z]) z++;
+  const delEnd=oldT.length-z, ins=newT.slice(a,newT.length-z);
+  let off=0, done=!ins;
+  for(const t of ts){
+    const s=t.textContent, st=off, en=off+s.length; off=en;
+    const ds=Math.max(a,st)-st, de=Math.min(delEnd,en)-st;
+    let ns=de>ds?s.slice(0,ds)+s.slice(de):s;
+    if(!done && ((a>0 && a-1>=st && a-1<en) || a===0)){ const k=a-st; ns=ns.slice(0,k)+ins+ns.slice(k); done=true; }
+    t.textContent=ns; t.setAttributeNS(XMLNS,'xml:space','preserve');
   }
-  return segs;
+  return done;
 }
-function writeSegs(range,segs){
-  let r=range.insertText(segs[0].t,'Replace'); r.font.color=segs[0].c; r.font.name=segs[0].f;
-  for(let i=1;i<segs.length;i++){ r=r.insertText(segs[i].t,'After'); r.font.color=segs[i].c; r.font.name=segs[i].f; }
-  return r;
-}
-async function writeColored(ctx,range,text,base){
-  writeSegs(range,segsOf(text,base)).select('End'); await ctx.sync();
-}
-// Värvib olemasolevad märgid: kirjutab üle ainult IAST-sõnad, kus on svara-märk.
-// (Word ei leia otsinguga üksikut kombineeruvat märki, seega töötame sõnade kaupa.)
-async function colorMarks(ctx,ranges){
-  const keys=Object.keys(MARK_TYPE); const has=t=>!hasDeva(t) && [...t].some(ch=>keys.includes(ch));
-  const pl=ranges.map(rg=>{const p=rg.paragraphs; p.load('items/text'); return [rg,p];});
-  await ctx.sync();
-  const parts=[];
-  for(const [rg,p] of pl) for(const it of p.items){
-    if(!has(it.text)) continue;
-    const x=it.getRange('Content').intersectWithOrNullObject(rg); x.load('isNullObject'); parts.push(x);
-  }
-  await ctx.sync();
-  const wl=parts.filter(x=>!x.isNullObject).map(x=>{const w=x.getTextRanges([' ','\t'],true); w.load('items/text,items/font/color,items/font/name'); return w;});
-  await ctx.sync();
-  const words=[];
-  for(const w of wl) for(const it of w.items){ if(it.text && !/[\r\n\v\u000b]/.test(it.text) && has(it.text)) words.push(it); }
-  if(!words.length) return 0;
+const serX=doc=>new XMLSerializer().serializeToString(doc);
+
+// ---------- Wordi abi ----------
+// Teksti põhifont ja -suurus (kui jupid on segased, vaatame esimest tähte).
+async function basesOf(ctx,ranges){
+  ranges.forEach(r=>r.load('text,font/name,font/size')); await ctx.sync();
+  const out=ranges.map(r=>({f:r.font.name||'',s:r.font.size||0}));
   const fb=[];
-  for(const w of words){
-    w._c=okHex(w.font.color)?w.font.color:null; w._f=w.font.name||null;
-    if(w._c && w._f) continue;
-    const first=[...w.text].find(x=>!isMark(x) && x.trim());
-    if(first){ const r=w.search(escSearch(first),{matchCase:true}); r.load('items/font/color,items/font/name'); fb.push([w,r]); }
-  }
+  ranges.forEach((r,i)=>{
+    if(out[i].f && out[i].s) return;
+    const first=[...(r.text||'')].find(x=>!isMark(x) && x.trim());
+    if(first){ const res=r.search(escSearch(first),{matchCase:true}); res.load('items/font/name,items/font/size'); fb.push([i,res]); }
+  });
   if(fb.length) await ctx.sync();
-  for(const [w,r] of fb) if(r.items.length){ const it=r.items[0]; if(!w._c && okHex(it.font.color)) w._c=it.font.color; if(!w._f) w._f=it.font.name; }
-  for(const w of words) writeSegs(w,segsOf(w.text,{c:w._c||'#000000',f:w._f||'Times New Roman'}));
-  await ctx.sync(); return words.length;
+  for(const [i,res] of fb) if(res.items.length){ const it=res.items[0]; if(!out[i].f) out[i].f=it.font.name||''; if(!out[i].s) out[i].s=it.font.size||0; }
+  return out.map(o=>({f:o.f||'Times New Roman',s:o.s||12}));
 }
-async function recolor(){
-  await Word.run(async ctx=>{
-    const sel=ctx.document.getSelection(); sel.load('isEmpty'); await ctx.sync();
-    const n=await colorMarks(ctx,[sel.isEmpty?ctx.document.body.getRange('Whole'):sel]);
-    msg(n?('Värvitud '+n+' sõna märgid'+(sel.isEmpty?' kogu dokumendis.':' valikus.')):'Svara-märke ei leitud.');
-  }).catch(fail);
+// Valiku (või kogu dokumendi) lõikude sisu, iga lõik eraldi.
+async function paraParts(ctx,range,whole){
+  const ps=range.paragraphs; ps.load('items/text'); await ctx.sync();
+  const parts=ps.items.map(p=>whole?p.getRange('Content'):p.getRange('Content').intersectWithOrNullObject(range));
+  parts.forEach(x=>x.load('isNullObject,text')); await ctx.sync();
+  return parts.filter(x=>!x.isNullObject && x.text);
+}
+// Loeb osade OOXML-i, laseb funktsioonil seda muuta ja kirjutab tagasi.
+async function rewrite(ctx,parts,mutate){
+  let n=0;
+  for(let i=0;i<parts.length;i+=20){
+    const chunk=parts.slice(i,i+20);
+    const ox=chunk.map(r=>r.getOoxml()); await ctx.sync();
+    chunk.forEach((r,j)=>{
+      const doc=parseX(ox[j].value); const body=bodyOf(doc); if(!body) return;
+      if(mutate(body,i+j)===false) return;
+      cleanBody(body); r.insertOoxml(serX(doc),'Replace'); n++;
+    });
+    await ctx.sync();
+  }
+  return n;
+}
+const hasIastMark=t=>{ if(!t) return false; let prev=''; for(const ch of t){ if(MARK_TYPE[ch] && prev && !DEVA_RE.test(prev)) return true; if(!isMark(ch)) prev=ch; } return false; };
+async function restyleParts(ctx,parts){
+  parts=parts.filter(p=>hasIastMark(p.text)); if(!parts.length) return 0;
+  const bases=await basesOf(ctx,parts);
+  return rewrite(ctx,parts,(body,i)=>styleMarks(body,bases[i]));
 }
 
-// ---------- Wordi toimingud ----------
-// Teisendab valiku lõikude kaupa, et lõiguvorming jääks alles.
+// ---------- toimingud ----------
 async function convertSelection(fn){
   await Word.run(async ctx=>{
     const sel=ctx.document.getSelection(); sel.load('isEmpty');
@@ -249,7 +363,7 @@ async function convertSelection(fn){
       if(nt!==r.text.replace(/\r$/,'')){ done.push(r.insertText(nt,'Replace')); n++; }
     }
     await ctx.sync();
-    if(n && anyColor()) await colorMarks(ctx,done);
+    if(n && styleOn()){ try{ const ps=[]; for(const d of done) ps.push(...await paraParts(ctx,d)); await restyleParts(ctx,ps); }catch(e){console.error(e);} }
     msg(n?'Valmis.':'Midagi ei muutunud.');
   }).catch(fail);
 }
@@ -258,84 +372,308 @@ async function addDevaBelow(){
     const sel=ctx.document.getSelection(); sel.load('text,isEmpty'); await ctx.sync();
     if(sel.isEmpty){msg('Vali Wordis kõigepealt IAST-tekst.');return;}
     const paras=sel.paragraphs; paras.load('items'); await ctx.sync();
-    const last=paras.items[paras.items.length-1];
-    const lines=sel.text.split(/\r/).filter(x=>x.trim()).map(iastToDeva);
-    let after=last;
-    const done=[];
-    for(const l of lines){ after=after.insertParagraph(l,'After'); done.push(after); }
-    await ctx.sync();
-    if(anyColor()) await colorMarks(ctx,done.map(p=>p.getRange('Whole')));
-    msg('Devanāgarī lisatud.');
+    let after=paras.items[paras.items.length-1];
+    for(const l of sel.text.split(/\r/).filter(x=>x.trim()).map(iastToDeva)) after=after.insertParagraph(l,'After');
+    await ctx.sync(); msg('Devanāgarī lisatud.');
   }).catch(fail);
 }
-function escSearch(s){return s.replace(/\^/g,'^^');}
+// IAST: muudab sõna OOXML-is, nii jääb kastide ja asenduste vorming alles.
+async function accentOoxml(ctx,target,oldT,newT){
+  try{
+    const ox=target.getOoxml(); const [b]=await basesOf(ctx,[target]);
+    const doc=parseX(ox.value); const body=bodyOf(doc);
+    if(!body || !editText(body,oldT,newT)) return false;
+    styleMarks(body,b); cleanBody(body);
+    target.insertOoxml(serX(doc),'Replace').select('End'); await ctx.sync(); return true;
+  }catch(e){ console.error(e); return false; }
+}
 async function applyAccent(mark){
   await Word.run(async ctx=>{
     const sel=ctx.document.getSelection(); sel.load('text,isEmpty'); await ctx.sync();
+    let target, oldT;
     if(!sel.isEmpty){
-      const r=accentAny(sel.text,mark);
-      if(r.error){msg(r.error);return;}
-      if(anyColor() && !hasDeva(r.text) && !/[\r\n]/.test(r.text)){ await writeColored(ctx,sel,r.text,await baseOf(ctx,sel,sel.text)); return; }
-      sel.insertText(r.text,'Replace').select('End'); await ctx.sync(); return;
+      target=sel; oldT=sel.text;
+    } else {
+      const para=sel.paragraphs.getFirst();
+      const before=para.getRange('Start').expandTo(sel.getRange('Start'));
+      before.load('text'); await ctx.sync();
+      const t=before.text;
+      let w=t.length; while(w>0 && !/[\s|।॥,.;:!?()"\u000b]/.test(t[w-1])) w--;
+      oldT=t.slice(w);
+      if(!oldT){msg('Pane kursor silbi taha.');return;}
+      if(oldT.length>200){msg('Sõna on liiga pikk.');return;}
+      const res=before.search(escSearch(oldT),{matchCase:true,matchWildcards:false});
+      res.load('items'); await ctx.sync();
+      if(!res.items.length){
+        const dm=hasDeva(oldT)?MARK_TO_DEVA[mark]:mark;
+        if(dm){ sel.insertText(dm,'Replace').select('End'); await ctx.sync(); msg('Märk lisatud kursori kohale.'); }
+        else msg('Ei leidnud sõna üles.');
+        return;
+      }
+      target=res.items[res.items.length-1];
     }
-    // Kursor: võta sõna algusest kursorini
-    const para=sel.paragraphs.getFirst();
-    const before=para.getRange('Start').expandTo(sel.getRange('Start'));
-    before.load('text'); await ctx.sync();
-    const t=before.text;
-    let w=t.length; while(w>0 && !/[\s|।॥,.;:!?()"\u000b]/.test(t[w-1])) w--;
-    const tail=t.slice(w);
-    if(!tail){msg('Pane kursor silbi taha.');return;}
-    const r=accentAny(tail,mark);
+    const r=accentAny(oldT,mark);
     if(r.error){msg(r.error);return;}
-    if(tail.length>200){msg('Sõna on liiga pikk.');return;}
-    const res=before.search(escSearch(tail),{matchCase:true,matchWildcards:false});
-    res.load('items'); await ctx.sync();
-    if(!res.items.length){
-      // varuvariant: lisa märk otse kursori kohale
-      const dm=hasDeva(tail)?MARK_TO_DEVA[mark]:mark;
-      if(dm){ const ir=sel.insertText(dm,'Replace'); ir.select('End'); await ctx.sync(); msg('Märk lisatud kursori kohale.'); }
-      else msg('Ei leidnud sõna üles.');
-      return;
-    }
-    const target=res.items[res.items.length-1];
-    if(anyColor() && !hasDeva(tail)){ await writeColored(ctx,target,r.text,await baseOf(ctx,target,tail)); return; }
-    target.insertText(r.text,'Replace').select('End');
-    await ctx.sync();
+    if(!hasDeva(oldT) && !/[\r\n\v\u000b]/.test(oldT) && await accentOoxml(ctx,target,oldT,r.text)) return;
+    target.insertText(r.text,'Replace').select('End'); await ctx.sync();
+  }).catch(fail);
+}
+async function restyle(){
+  await Word.run(async ctx=>{
+    const sel=ctx.document.getSelection(); sel.load('isEmpty'); await ctx.sync();
+    const whole=sel.isEmpty;
+    const parts=await paraParts(ctx,whole?ctx.document.body:sel,whole);
+    const n=await restyleParts(ctx,parts);
+    msg(n?('Uuendatud '+n+' lõiku'+(whole?' kogu dokumendis.':' valikus.')+' Salvesta, sulge ja ava dokument uuesti.'):'Svara-märke ei leitud.');
   }).catch(fail);
 }
 async function insertLetter(l){
+  await Word.run(async ctx=>{ ctx.document.getSelection().insertText(l,'Replace').select('End'); await ctx.sync(); }).catch(fail);
+}
+// Kastid ja asendused: muudab valiku kõigi jooksude vormingut.
+async function formatSelection(mut){
   await Word.run(async ctx=>{
-    const r=ctx.document.getSelection().insertText(l,'Replace');
-    const c=[...l].length===1?markColor(l):'';
-    if(c) r.font.color=c;
-    else if(anyColor()){ r.load('font/color'); await ctx.sync(); if(isSvaraColor(r.font.color)) r.font.color='#000000'; }
+    const sel=ctx.document.getSelection(); sel.load('isEmpty'); await ctx.sync();
+    if(sel.isEmpty){msg('Vali Wordis kõigepealt tekst.');return;}
+    const parts=await paraParts(ctx,sel,false);
+    await rewrite(ctx,parts,body=>{ textRuns(body).forEach(r=>mut(rPrOf(r,true))); });
+    msg('Valmis.');
+  }).catch(fail);
+}
+function tint(hex,k=0.9){const n=parseInt(hexVal(hex),16); const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*k)); return c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();}
+const boxThin=p=>{ setProp(p,'bdr',{val:'single',sz:'4',space:'0',color:hexVal(fmt.box)}); setProp(p,'shd',null); };
+const boxThick=p=>{ setProp(p,'bdr',{val:'single',sz:'12',space:'0',color:hexVal(fmt.box)}); setProp(p,'shd',{val:'clear',color:'auto',fill:tint(fmt.box)}); };
+const boxOff=p=>{ setProp(p,'bdr',null); setProp(p,'shd',null); };
+const subOn=p=>{ setProp(p,'i',{}); setProp(p,'iCs',{}); setProp(p,'color',{val:hexVal(fmt.subst)}); };
+const supOn=p=>{ subOn(p); setProp(p,'vertAlign',{val:'superscript'}); };
+const subOff=p=>{
+  setProp(p,'i',null); setProp(p,'iCs',null); setProp(p,'vertAlign',null);
+  const c=child(p,'color'); if(c && hexVal(wattr(c,'val'))===hexVal(fmt.subst)) setProp(p,'color',null);
+};
+// ---------- automaatsed asendused (Vedic chanting rules) ----------
+const ANU='ṁṃ', VIS='ḥ';
+const ANU_ROW={k:'ṅ',g:'ṅ',c:'ñ',j:'ñ','ṭ':'ṇ','ḍ':'ṇ',t:'n',d:'n',p:'m',b:'m',y:'y',l:'l',v:'v'};
+const ECHO={a:'a','ā':'a',i:'i','ī':'i',u:'u','ū':'u',e:'e',o:'o'};
+const PAUSE=/[|।॥.\n]/;
+function ruleFor(ch,next,prevV){
+  if(ANU.includes(ch)){
+    if(next===null) return {sup:'m'};
+    if(ANU_ROW[next]) return {sup:ANU_ROW[next]};
+    if(fmt.kyv && 'śṣsh'.includes(next)) return {pre:'g'};
+    return null;
+  }
+  if(next===null) return ECHO[prevV]?{sup:ECHO[prevV]}:null;
+  if('śṣs'.includes(next)) return {sup:next};
+  if(next==='p') return {sup:'f'};
+  if(next==='k') return {sup:'h'};
+  return null;
+}
+const isSupRun=r=>wattr(child(rPrOf(r),'vertAlign'),'val')==='superscript';
+function runText(r){ const ts=kids(r,'t'); if(ts.length>1){ ts[0].textContent=ts.map(t=>t.textContent).join(''); ts.slice(1).forEach(t=>r.removeChild(t)); } return ts.length?ts[0].textContent:''; }
+function setRunText(r,s){ const t=kids(r,'t')[0]; t.textContent=s; t.setAttributeNS(XMLNS,'xml:space','preserve'); }
+function newRun(doc,rp,text){ const r=wel(doc,'r'); if(rp) r.appendChild(rp); const t=wel(doc,'t'); t.setAttributeNS(XMLNS,'xml:space','preserve'); t.textContent=text; r.appendChild(t); return r; }
+function autoSubst(body){
+  const doc=body.ownerDocument; const chars=[];
+  for(const r of [...body.getElementsByTagNameNS(WNS,'r')]){
+    const content=kids(r).filter(n=>n.localName!=='rPr');
+    if(!content.length) continue;
+    if(content.some(n=>n.localName!=='t')){ chars.push({c:content.some(n=>n.localName==='br'||n.localName==='cr')?'\n':' '}); continue; }
+    const sup=isSupRun(r); const s=runText(r);
+    [...s].forEach((c,k)=>chars.push({c,r,k,sup}));
+  }
+  const edits=[];
+  chars.forEach((x,i)=>{
+    if(x.sup || !x.r || !(ANU.includes(x.c)||x.c===VIS)) return;
+    // juba tehtud? (väike kõrge täht kohe järel või ees)
+    const nx=chars[i+1], pv=chars[i-1];
+    if((nx && nx.sup) || (pv && pv.sup && pv.c==='g')) return;
+    let next=null;
+    for(let j=i+1;j<chars.length;j++){
+      const c=chars[j].c;
+      if(chars[j].sup || /[\s \-]/.test(c) && c!=='\n' || isMark(c)) continue;
+      if(PAUSE.test(c)) break;
+      const cl=(c+((chars[j+1]&&isMark(chars[j+1].c))?chars[j+1].c:'')).normalize('NFC');
+      next=cl[0].toLowerCase(); break;
+    }
+    let prevV='';
+    for(let j=i-1;j>=0;j--){ const c=chars[j].c; if(isMark(c)||chars[j].sup) continue; prevV=c.normalize('NFC').toLowerCase(); break; }
+    const rule=ruleFor(x.c,next,prevV); if(rule) edits.push({x,rule});
+  });
+  // tagant ettepoole, et jooksude jagamine ei nihutaks eelmisi kohti
+  edits.sort((a,b)=>chars.indexOf(b.x)-chars.indexOf(a.x));
+  for(const {x,rule} of edits){
+    const r=x.r, s=runText(r), parent=r.parentNode, base=rPrOf(r);
+    const before=s.slice(0,x.k), after=s.slice(x.k+1);
+    const mid=newRun(doc,base?base.cloneNode(true):null,x.c); subOn(rPrOf(mid,true));
+    const sp=newRun(doc,base?base.cloneNode(true):null,rule.sup||rule.pre); supOn(rPrOf(sp,true));
+    const nodes=rule.pre?[sp,mid]:[mid,sp];
+    if(after) nodes.push(newRun(doc,base?base.cloneNode(true):null,after));
+    const ref=r.nextSibling; nodes.forEach(n=>parent.insertBefore(n,ref));
+    if(before) setRunText(r,before); else parent.removeChild(r);
+  }
+  return edits.length;
+}
+function autoRemove(body){
+  let n=0;
+  for(const r of [...body.getElementsByTagNameNS(WNS,'r')]){
+    const p=rPrOf(r); if(!p || !kids(r,'t').length) continue;
+    const isSub=hexVal(wattr(child(p,'color'),'val'))===hexVal(fmt.subst);
+    if(isSub && isSupRun(r)){ r.parentNode.removeChild(r); n++; continue; }
+    if(isSub && [...runText(r)].every(c=>ANU.includes(c)||c===VIS)) subOff(p);
+  }
+  return n;
+}
+async function autoRun(fn,done){
+  await Word.run(async ctx=>{
+    const sel=ctx.document.getSelection(); sel.load('isEmpty'); await ctx.sync();
+    const parts=(await paraParts(ctx,sel.isEmpty?ctx.document.body:sel,true)).filter(p=>/[ṁṃḥ]/.test(p.text));
+    let n=0; await rewrite(ctx,parts,body=>{ const k=fn(body); n+=k; return k>0; });
+    msg(done(n));
+  }).catch(fail);
+}
+
+// Väike kõrge täht kursori kohale; eelmine täht (või valik) muutub asenduseks.
+async function addSup(ch){
+  if(!ch) return;
+  await Word.run(async ctx=>{
+    const sel=ctx.document.getSelection(); sel.load('isEmpty'); await ctx.sync();
+    let anchor=sel;
+    if(!sel.isEmpty){ sel.font.italic=true; sel.font.color=fmt.subst; }
+    else {
+      const before=sel.paragraphs.getFirst().getRange('Start').expandTo(sel.getRange('Start')); before.load('text'); await ctx.sync();
+      const prev=[...before.text].pop();
+      if(prev && prev.trim() && !isMark(prev)){
+        const res=before.search(escSearch(prev),{matchCase:true}); res.load('items'); await ctx.sync();
+        if(res.items.length){ const it=res.items[res.items.length-1]; it.font.italic=true; it.font.color=fmt.subst; }
+      }
+    }
+    const r=anchor.insertText(ch,sel.isEmpty?'Replace':'After');
+    r.font.superscript=true; r.font.italic=true; r.font.color=fmt.subst;
     r.select('End'); await ctx.sync();
   }).catch(fail);
 }
+
+// ---------- värvide read ----------
+const SVARA_PAL=[['','must'],['#943634','punakaspruun'],['#c00000','punane'],['#0a58ca','sinine'],['#1e7d32','roheline'],['#d9730d','oranž'],['#7b2d9e','lilla']];
+const BOX_PAL=[['#538135','roheline'],['#c00000','punane'],['#0a58ca','sinine'],['#d9730d','oranž'],['#7b2d9e','lilla'],['#000000','must']];
+const SUB_PAL=[['#1f4e79','tumesinine'],['#0a58ca','sinine'],['#943634','punakaspruun'],['#1e7d32','roheline'],['#7b2d9e','lilla'],['#000000','must']];
+function colorRow(box,sampleEl,label,cur,pal,set){
+  const row=document.createElement('div'); row.className='crow';
+  const lab=document.createElement('span'); lab.className='cl'; lab.append(sampleEl,label); row.appendChild(lab);
+  for(const [c,cn] of pal){
+    const s=document.createElement('button'); s.className='sw'+((cur||'').toLowerCase()===c.toLowerCase()?' on':''); s.title=cn;
+    s.style.background=c||'#000'; s.onclick=()=>set(c); row.appendChild(s);
+  }
+  const inp=document.createElement('input'); inp.type='color'; inp.title='muu värv'; inp.value=cur||'#000000';
+  inp.onchange=()=>set(inp.value); row.appendChild(inp);
+  box.appendChild(row);
+}
+function renderColors(){
+  const box=document.getElementById('colors'); box.innerHTML='';
+  for(const [t,name,sample] of TYPES){
+    const b=document.createElement('b'); b.textContent=sample; b.style.color=typeColor(t)||'inherit';
+    colorRow(box,b,name,typeColor(t),SVARA_PAL,c=>{ if(c && c.toLowerCase()!=='#000000') colors[t]=c; else delete colors[t]; sset('svaraColors',colors); renderAll(); msg('Vanade märkide jaoks vajuta „Uuenda olemasolevad svarad“.'); });
+  }
+  document.querySelectorAll('#svara button').forEach(btn=>{ const t=MARK_TYPE[btn.dataset.mark]; btn.querySelector('b').style.color=(t&&typeColor(t))||''; });
+  const bb=document.getElementById('boxColor'); bb.innerHTML='';
+  const bs=document.createElement('span'); bs.className='bx'; bs.textContent='t'; bs.style.borderColor=fmt.box; bs.style.marginRight='6px';
+  colorRow(bb,bs,'kasti värv',fmt.box,BOX_PAL,c=>{ fmt.box=c; sset('fmtColors',fmt); renderAll(); });
+  const sb=document.getElementById('subColor'); sb.innerHTML='';
+  const ss=document.createElement('b'); ss.className='sub'; ss.textContent='ṁ'; ss.style.color=fmt.subst;
+  colorRow(sb,ss,'asenduse värv',fmt.subst,SUB_PAL,c=>{ fmt.subst=c; sset('fmtColors',fmt); renderAll(); });
+  document.querySelectorAll('.sub').forEach(x=>x.style.color=fmt.subst);
+  document.querySelectorAll('.bx').forEach(x=>x.style.borderColor=fmt.box);
+}
+function renderOpts(){
+  document.querySelectorAll('.seg').forEach(seg=>{ const k=seg.dataset.opt; seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',Number(b.dataset.v)===Number(style[k]))); });
+}
+function renderAll(){ renderColors(); renderOpts(); renderLetters(); document.getElementById('kyv').checked=!!fmt.kyv; }
+
+// ---------- klaviatuurid ----------
+function kbGroups(el,groups,titleOverride){
+  for(const g of groups){
+    const h=document.createElement('h2'); h.textContent=titleOverride||g.title; el.appendChild(h);
+    const row=document.createElement('div'); row.className='kb-row';
+    for(const [ch,disp,label,name] of g.keys){
+      const b=document.createElement('button'); b.type='button'; b.className='kb-key';
+      b.title=(label?label+' · ':'')+name;
+      const s=document.createElement('span'); s.className='kb-ch'; s.textContent=disp; b.appendChild(s);
+      if(label){const l=document.createElement('small'); l.textContent=label; b.appendChild(l);}
+      b.addEventListener('mousedown',e=>e.preventDefault());
+      b.addEventListener('click',()=>insertLetter(ch));
+      row.appendChild(b);
+    }
+    el.appendChild(row);
+  }
+}
+const devaMarks=KEYBOARD.deva.filter(g=>g.title==='Märgid');
+kbGroups(document.getElementById('kb-devamarks'),devaMarks,'Devanāgarī märgid');
+kbGroups(document.getElementById('kb-vedic'),KEYBOARD.vedic.map(g=>({...g,title:'Vedic · '+g.title})));
+kbGroups(document.getElementById('kb-devaletters'),KEYBOARD.deva.filter(g=>g.title!=='Märgid'));
 
 // ---------- UI ----------
 const LETTERS=['ā','ī','ū','ṛ','ṝ','ḷ','ḹ','ṅ','ñ','ṭ','ḍ','ṇ','ś','ṣ','ṃ','ṁ','ḥ','m̐',"'",'|','||'];
 const lw=document.getElementById('letters');
 LETTERS.forEach(l=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>insertLetter(l);lw.appendChild(b);});
+// Asendustäht täissuuruses: asendab valiku või lisab kursori kohale.
+async function addSub(ch){
+  if(!ch) return;
+  await Word.run(async ctx=>{
+    const r=ctx.document.getSelection().insertText(ch,'Replace');
+    r.font.superscript=false; r.font.italic=true; r.font.color=fmt.subst;
+    r.select('End'); await ctx.sync();
+  }).catch(fail);
+}
+// Tähenupud: vaikimisi tähed + oma tähed (jäävad selles arvutis meelde).
+const LTR_DEF={subs:['ṁ','ḥ'],sups:['n','ñ','ṅ','ṇ','m','l','v','y','g','i','u','a','f','h','ś','ṣ','s']};
+const OWN={};
+function ownLetters(k){ if(!OWN[k]){ try{ OWN[k]=JSON.parse(localStorage.getItem('svara-'+k)||'[]'); }catch(e){ OWN[k]=[]; } } return OWN[k].slice(); }
+function saveOwn(k,a){ OWN[k]=a.slice(); try{ localStorage.setItem('svara-'+k,JSON.stringify(a)); }catch(e){} }
+function renderLetterRow(k,fn,sup){
+  const box=document.getElementById(k); box.innerHTML='';
+  const own=ownLetters(k);
+  const mk=(l,isOwn)=>{ const b=document.createElement('button');
+    b.innerHTML=sup?'<sup class="sub"></sup>':'<span class="sub"></span>'; b.firstChild.textContent=l; b.firstChild.style.color=fmt.subst;
+    b.title=(sup?'väike kõrge ':'asendus ')+l+(isOwn?' · Option+klõps eemaldab':'');
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.onclick=e=>{ if(isOwn && e.altKey){ saveOwn(k,ownLetters(k).filter(x=>x!==l)); renderLetterRow(k,fn,sup); return; } fn(l); };
+    box.appendChild(b); };
+  LTR_DEF[k].forEach(l=>mk(l,false)); own.forEach(l=>mk(l,true));
+  const inp=document.createElement('input'); inp.className='ltrIn'; inp.maxLength=4; inp.placeholder='+'; inp.title='Kirjuta täht ja vajuta Enter';
+  inp.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const v=inp.value.trim(); if(!v) return;
+    if(!LTR_DEF[k].includes(v) && !ownLetters(k).includes(v)){ saveOwn(k,[...ownLetters(k),v]); renderLetterRow(k,fn,sup); } fn(v); inp.value=''; });
+  box.appendChild(inp);
+}
+function renderLetters(){ renderLetterRow('subs',addSub,false); renderLetterRow('sups',addSup,true); }
 document.getElementById('svara').addEventListener('click',ev=>{const b=ev.target.closest('button'); if(b) applyAccent(b.dataset.mark);});
 document.getElementById('toIast').onclick=()=>convertSelection(toIast);
 document.getElementById('toDeva').onclick=()=>convertSelection(iastToDeva);
 document.getElementById('addDeva').onclick=addDevaBelow;
-document.getElementById('recolor').onclick=recolor;
-renderColors();
-
-buildKeyboard(document.getElementById('kb-deva'),'deva',insertLetter);
-buildKeyboard(document.getElementById('kb-vedic'),'vedic',insertLetter);
+document.getElementById('restyle').onclick=restyle;
+document.getElementById('boxThin').onclick=()=>formatSelection(boxThin);
+document.getElementById('boxThick').onclick=()=>formatSelection(boxThick);
+document.getElementById('boxOff').onclick=()=>formatSelection(boxOff);
+document.getElementById('subOn').onclick=()=>formatSelection(subOn);
+document.getElementById('supOn').onclick=()=>formatSelection(supOn);
+document.getElementById('subOff').onclick=()=>formatSelection(subOff);
+document.getElementById('autoOn').onclick=()=>autoRun(autoSubst,n=>n?('Lisatud '+n+' asendust.'):'Uusi asendusi ei leitud.');
+document.getElementById('autoOff').onclick=()=>autoRun(autoRemove,n=>n?('Eemaldatud '+n+' väikest tähte.'):'Asendusi ei leitud.');
+document.getElementById('kyv').onchange=e=>{ fmt.kyv=e.target.checked; sset('fmtColors',fmt); };
+document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  style[seg.dataset.opt]=Number(b.dataset.v); sset('svaraStyle',style); renderOpts();
+  msg('Vanade märkide jaoks vajuta „Uuenda olemasolevad svarad“.');
+}));
 document.getElementById('tabs').addEventListener('click',ev=>{
   const b=ev.target.closest('button'); if(!b) return;
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id===b.dataset.tab));
 });
+renderAll();
 
 Office.onReady(info=>{
   if(info.host!==Office.HostType.Word) msg('See paneel töötab ainult Wordis.');
-  loadColors(); renderColors();
+  loadAll(); renderAll();
 });
 </script>
 </body>
